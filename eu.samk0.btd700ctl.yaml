@@ -31,49 +31,50 @@ modules:
     buildsystem: cmake
     config-opts:
       - -DHIDAPI_WITH_LIBUSB=OFF
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     sources:
       - type: git
         url: https://github.com/libusb/hidapi.git
         tag: hidapi-0.14.0
 
-  # --- the Avalonia GUI + the vendor btd700ctl C library ---
   - name: btd700ctl-gui
     buildsystem: simple
 
     build-commands:
-      # 1. Build the vendor C library from the submodule. Needs hidapi-hidraw.pc,
-      #    which lives in the hidapi module's /app/lib/pkgconfig.
-      - env PKG_CONFIG_PATH=/app/lib/pkgconfig \
-          cmake -B /app/build-btd700ctl -S vendor/btd700ctl \
-          -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+      # Build the vendor C library
+      - >
+        env PKG_CONFIG_PATH=/app/lib/pkgconfig
+        cmake -B /app/build-btd700ctl -S vendor/btd700ctl
+        -DCMAKE_BUILD_TYPE=Release
+        -DBUILD_SHARED_LIBS=ON
+
       - cmake --build /app/build-btd700ctl --target btd700ctl
 
-      # 2. Copy the vendor .so next to the app so the dynamic loader finds it
-      #    at runtime (btd700ctl is imported via P/Invoke, not linked at build time).
+      # Copy the native library alongside the GUI
       - cp -P /app/build-btd700ctl/libbtd700ctl.so* /app/bin/
 
-      # 3. Publish the self-contained Avalonia GUI into /app/bin
-      - dotnet publish src/Btd700Ctl.Gui/Btd700Ctl.Gui.csproj \
-          -c Release \
-          --runtime $RUNTIME \
-          --self-contained true \
-          --source ./nuget-sources \
-          --source /usr/lib/sdk/dotnet10/nuget/packages \
-          -p:NuGetAudit=false \
-          -o /app/bin
+      # Publish the self-contained Avalonia GUI
+      - >
+        dotnet publish src/Btd700Ctl.Gui/Btd700Ctl.Gui.csproj
+        -c Release
+        --runtime $RUNTIME
+        --self-contained true
+        --source ./nuget-sources
+        --source /usr/lib/sdk/dotnet10/nuget/packages
+        -p:NuGetAudit=false
+        -o /app/bin
 
-      # 4. Icon (256x256 png)
-      - install -D -m644 src/Btd700Ctl.Gui/Assets/app-icon.png \
-          /app/share/icons/hicolor/256x256/apps/eu.samk0.btd700ctl.png
+      # Install the application icon
+      - install -D -m644 src/Btd700Ctl.Gui/Assets/app-icon.png
+        /app/share/icons/hicolor/256x256/apps/eu.samk0.btd700ctl.png
 
-      # 5. Desktop entry
-      - install -D -m644 src/Btd700Ctl.Gui/Btd700.desktop \
-          /app/share/applications/eu.samk0.btd700ctl.desktop
+      # Install the desktop entry
+      - install -D -m644 src/Btd700Ctl.Gui/Btd700.desktop
+        /app/share/applications/eu.samk0.btd700ctl.desktop
 
     sources:
       - type: git
         url: https://github.com/sam-k0/BTD700-Gui.git
         branch: master
-        recurse-submodules: true
 
       - nuget-sources.json
