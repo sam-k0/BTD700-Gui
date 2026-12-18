@@ -27,10 +27,6 @@ finish-args:
   - --persist=.config/Btd700Ctl
 
 modules:
-  # --- hidapi (vendored so libbtd700ctl.so can link it) ---
-  # Built hidraw-only (no libusb) to keep the image minimal. Produces
-  # hidapi-hidraw.pc + libhidapi-hidraw.so + headers, which is exactly what
-  # the btd700ctl CMake's `pkg_check_modules(... hidapi-hidraw)` needs.
   - name: hidapi
     buildsystem: cmake
     config-opts:
@@ -38,7 +34,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/libusb/hidapi.git
-        tag: v0.14.0
+        tag: hidapi-0.14.0
 
   # --- the Avalonia GUI + the vendor btd700ctl C library ---
   - name: btd700ctl-gui
