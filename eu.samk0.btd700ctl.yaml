@@ -1,0 +1,83 @@
+app-id: eu.samk0.btd700ctl
+
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.dotnet10
+
+build-options:
+  append-path: /usr/lib/sdk/dotnet10/bin
+  append-ld-library-path: /usr/lib/sdk/dotnet10/lib
+  prepend-pkg-config-path: /usr/lib/sdk/dotnet10/lib/pkgconfig
+  arch:
+    x86_64:
+      env:
+        RUNTIME: linux-x64
+
+command: btd700ctl-gui
+
+finish-args:
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --device=all
+  - --share=ipc
+  - --persist=.config/Btd700Ctl
+
+modules:
+  # --- hidapi (vendored so libbtd700ctl.so can link it) ---
+  # Built hidraw-only (no libusb) to keep the image minimal. Produces
+  # hidapi-hidraw.pc + libhidapi-hidraw.so + headers, which is exactly what
+  # the btd700ctl CMake's `pkg_check_modules(... hidapi-hidraw)` needs.
+  - name: hidapi
+    buildsystem: cmake
+    config-opts:
+      - -DHIDAPI_WITH_LIBUSB=OFF
+    sources:
+      - type: git
+        url: https://github.com/libusb/hidapi.git
+        tag: v0.14.0
+
+  # --- the Avalonia GUI + the vendor btd700ctl C library ---
+  - name: btd700ctl-gui
+    buildsystem: simple
+
+    build-commands:
+      # 1. Build the vendor C library from the submodule. Needs hidapi-hidraw.pc,
+      #    which lives in the hidapi module's /app/lib/pkgconfig.
+      - env PKG_CONFIG_PATH=/app/lib/pkgconfig \
+          cmake -B /app/build-btd700ctl -S vendor/btd700ctl \
+          -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+      - cmake --build /app/build-btd700ctl --target btd700ctl
+
+      # 2. Copy the vendor .so next to the app so the dynamic loader finds it
+      #    at runtime (btd700ctl is imported via P/Invoke, not linked at build time).
+      - cp -P /app/build-btd700ctl/libbtd700ctl.so* /app/bin/
+
+      # 3. Publish the self-contained Avalonia GUI into /app/bin
+      - dotnet publish src/Btd700Ctl.Gui/Btd700Ctl.Gui.csproj \
+          -c Release \
+          --runtime $RUNTIME \
+          --self-contained true \
+          --source ./nuget-sources \
+          --source /usr/lib/sdk/dotnet10/nuget/packages \
+          -p:NuGetAudit=false \
+          -o /app/bin
+
+      # 4. Icon (256x256 png)
+      - install -Dm644 src/Btd700Ctl.Gui/Assets/app-icon.png \
+          /app/share/icons/hicolor/256x256/apps/eu.samk0.btd700ctl.png
+
+      # 5. Desktop entry
+      - install -Dm644 src/Btd700Ctl.Gui/Btd700.desktop \
+          /app/share/applications/eu.samk0.btd700ctl.desktop
+
+    sources:
+      - type: git
+        url: https://github.com/sam-k0/BTD700-Gui.git
+        branch: master
+        recurse-submodules: true
+
+      - nuget-sources.json

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Btd700
+Comment=Control your Sennheiser BTD700
+Exec=btd700ctl-gui
+Icon=eu.samk0.btd700ctl
+Type=Application
+Categories=AudioVideo;Utility;
+StartupWMClass=btd700ctl-gui
