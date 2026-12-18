@@ -67,11 +67,11 @@ modules:
           -o /app/bin
 
       # 4. Icon (256x256 png)
-      - install -Dm644 src/Btd700Ctl.Gui/Assets/app-icon.png \
+      - install -D -m644 src/Btd700Ctl.Gui/Assets/app-icon.png \
           /app/share/icons/hicolor/256x256/apps/eu.samk0.btd700ctl.png
 
       # 5. Desktop entry
-      - install -Dm644 src/Btd700Ctl.Gui/Btd700.desktop \
+      - install -D -m644 src/Btd700Ctl.Gui/Btd700.desktop \
           /app/share/applications/eu.samk0.btd700ctl.desktop
 
     sources:
