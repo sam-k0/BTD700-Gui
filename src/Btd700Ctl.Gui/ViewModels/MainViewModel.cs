@@ -303,6 +303,12 @@ public partial class MainViewModel : INotifyPropertyChanged
             StatusText = $"Error: {ex.Message} ({ex.ErrorCode})";
             AddEvent($"Connection failed: {ex.Message} ({ex.ErrorCode})");
         }
+        catch (Exception ex)
+        {
+            StatusText = $"Error: {ex.Message}";
+            AddEvent($"Connection failed: {ex.Message}");
+            ShowErrorWindow($"Connection failed: {ex.Message}");
+        }
     }
 
     public void Disconnect()
@@ -313,8 +319,6 @@ public partial class MainViewModel : INotifyPropertyChanged
             _driver.DeviceInfoChanged -= OnDeviceInfoChanged;
             _driver.AudioConfigChanged -= OnAudioConfigChanged;
             _driver.FirmwareVersionChanged -= OnFirmwareChanged;
-            _driver.Connected -= (_, _) => { };
-            _driver.Disconnected -= (_, _) => { };
             _driver.Dispose();
             _driver = null;
         }
@@ -325,8 +329,21 @@ public partial class MainViewModel : INotifyPropertyChanged
 
     public void Reinitialize()
     {
-        Disconnect();
-        Connect();
+        Task.Run(() =>
+        {
+            Disconnect();
+            Connect();
+        });
+    }
+
+    private void ShowErrorWindow(string message)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            var window = new ErrorWindow(message);
+            window.Show();
+            window.Activate();
+        });
     }
 
     private void ApplyCurrentAudioConfiguration()
