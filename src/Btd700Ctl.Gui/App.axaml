@@ -1,6 +1,23 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="Btd700Ctl.Gui.App">
+             x:Class="Btd700Ctl.Gui.App"
+             RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- Dark variant in gray instead of pure black -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#161616" />
+                    <SolidColorBrush x:Key="SystemControlBackgroundAltMediumLowBrush" Color="#161616" />
+                    <SolidColorBrush x:Key="SystemControlBackgroundChromeLowBrush" Color="#1C1C1C" />
+                    <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumBrush" Color="#232323" />
+                    <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumLowBrush" Color="#2A2A2A" />
+                    <SolidColorBrush x:Key="SystemRegionBrush" Color="#161616" />
+                    <SolidColorBrush x:Key="SystemControlPageBackgroundMediumAltMediumBrush" Color="#161616" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>
