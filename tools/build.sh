@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$SCRIPT_DIR/build/native"
-OUTPUT_DIR="$SCRIPT_DIR/src/Btd700Ctl.Gui/bin/Release/net8.0"
+OUTPUT_DIR="$SCRIPT_DIR/src/Btd700Ctl.Gui/bin/Release/net10.0"
 
 echo "=== Initializing submodules ==="
 git -C "$SCRIPT_DIR" submodule update --init --recursive

@@ -18,7 +18,7 @@ Please follow the instructions in the [btd700ctl README](https://github.com/soba
 > [!NOTE]  
 > Dotnet version 8 and cmake is required to build this project.
 
-Run `build.sh` to build the project. This script will compile the source code and generate the necessary binaries.
+Run `tools/build.sh` to build the project. This script will compile the source code and generate the necessary binaries.
 The buildscript will build the release config by default.
 
 If Cmake fails, clean the build dir: `rm -rf build/native` and try again.
@@ -27,9 +27,9 @@ Run the compiled program using `./src/Btd700Ctl.Gui/bin/Release/net10.0/Btd700Ct
 
 ### Publishing
 
-Easily done by running `publish.sh`.
+Easily done by running `tools/publish.sh`.
 
-This creates a selfcontained build in `dist/`, which you can pack using `pack.sh`.
+This creates a selfcontained build in `dist/`, which you can pack using `tools/pack.sh`.
 
 ### Credits
 

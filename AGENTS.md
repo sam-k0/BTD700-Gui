@@ -17,9 +17,9 @@ eu.samk0.btd700ctl.yaml     Flatpak manifest
 Requires **dotnet 10** and **cmake**.
 
 ```bash
-./build.sh        # compile C lib + publish GUI -> src/.../bin/Release/net10.0
-./publish.sh      # self-contained publish to dist/, prompt for version
-./pack.sh         # tar the dist/ output
+./tools/build.sh   # compile C lib + publish GUI -> src/.../bin/Release/net10.0
+./tools/publish.sh # self-contained publish to dist/, prompt for version
+./tools/pack.sh    # tar the dist/ output
 ```
 
 ## Flatpak

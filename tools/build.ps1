@@ -3,9 +3,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $BuildDir = Join-Path $ScriptDir "build\native"
-$OutputDir = Join-Path $ScriptDir "src\Btd700Ctl.Gui\bin\$Configuration\net8.0"
+$OutputDir = Join-Path $ScriptDir "src\Btd700Ctl.Gui\bin\$Configuration\net10.0"
 
 Write-Host "=== Initializing submodules ==="
 git -C $ScriptDir submodule update --init --recursive

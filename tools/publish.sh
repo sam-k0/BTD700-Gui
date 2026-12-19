@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 DATE_VERSION="$(date '+%Y.%m.%d')"
 
@@ -12,8 +12,6 @@ MINOR="${MINOR:-0}"
 VERSION="${DATE_VERSION}-${MINOR}"
 
 echo "Building Btd700Ctl version $VERSION"
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 BUILD_DIR="$SCRIPT_DIR/build/native"
 PUBLISH_DIR="$SCRIPT_DIR/dist/btd700ctl-gui"
