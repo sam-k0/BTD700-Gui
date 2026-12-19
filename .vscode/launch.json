@@ -10,7 +10,7 @@
             "request": "launch",
             "preLaunchTask": "build",
             // If you have changed target frameworks, make sure to update the program path.
-            "program": "${workspaceFolder}/src/Btd700Ctl.Gui/bin/Debug/net8.0/Btd700Ctl.Gui.dll",
+            "program": "${workspaceFolder}/src/Btd700Ctl.Gui/bin/Debug/net10.0/Btd700Ctl.Gui.dll",
             "args": [],
             "cwd": "${workspaceFolder}/src/Btd700Ctl.Gui",
             // For more information about the 'console' field, see https://aka.ms/VSCode-CS-LaunchJson-Console
