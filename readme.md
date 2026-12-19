@@ -16,20 +16,39 @@ Please follow the instructions in the [btd700ctl README](https://github.com/soba
 ### Building & Running
 
 > [!NOTE]  
-> Dotnet version 8 and cmake is required to build this project.
+> .NET 10 and cmake are required to build this project.
 
 Run `tools/build.sh` to build the project. This script will compile the source code and generate the necessary binaries.
 The buildscript will build the release config by default.
 
 If Cmake fails, clean the build dir: `rm -rf build/native` and try again.
 
-Run the compiled program using `./src/Btd700Ctl.Gui/bin/Release/net10.0/Btd700Ctl.Gui`
+Run the compiled program using `./src/Btd700Ctl.Gui/bin/Release/net10.0/btd700ctl-gui`
+
+### Flatpak
+
+Flatpak releases are published automatically.
+Grab the `eu.samk0.btd700ctl.flatpak` bundle from the [releases page](https://github.com/sam-k0/BTD700-Gui/releases) and install it with:
+
+```bash
+flatpak install --user eu.samk0.btd700ctl.flatpak
+flatpak run eu.samk0.btd700ctl
+```
+
+To build the Flatpak locally:
+
+```bash
+flatpak-builder --ccache build-dir eu.samk0.btd700ctl.yaml
+flatpak run --window-type=borderless eu.samk0.btd700ctl
+```
 
 ### Publishing
 
 Easily done by running `tools/publish.sh`.
 
 This creates a selfcontained build in `dist/`, which you can pack using `tools/pack.sh`.
+
+Tagging a commit (`v*`) also triggers the CI to build and publish a Flatpak bundle as a GitHub release.
 
 ### Credits
 
