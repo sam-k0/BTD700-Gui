@@ -24,9 +24,8 @@ public partial class MainViewModel : INotifyPropertyChanged
     private bool _isSyncingFromDevice;
     private AboutWindow? _aboutWindow;
 
-    public ICommand ToggleConnectionCommand { get; }
-    public ICommand ToggleDeviceInfoPopupCommand { get; }
-    public ICommand ToggleEventLogCommand { get; }
+    public ICommand ReinitializeCommand { get; }
+    public ICommand ToggleMenuCommand { get; }
     public ICommand StartBroadcastCommand { get; }
     public ICommand StopBroadcastCommand { get; }
     public ICommand ShowAboutWindowCommand { get; }
@@ -40,48 +39,29 @@ public partial class MainViewModel : INotifyPropertyChanged
             _isConnected = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(ConnectionBrush));
-            OnPropertyChanged(nameof(ToggleConnectionButtonText));
         }
     }
 
-    private bool _isDeviceInfoPopupOpen = true;
-    public bool IsDeviceInfoPopupOpen
+    private bool _isMenuOpen;
+    public bool IsMenuOpen
     {
-        get => _isDeviceInfoPopupOpen;
+        get => _isMenuOpen;
         set
         {
-            _isDeviceInfoPopupOpen = value;
+            if (_isMenuOpen == value)
+                return;
+
+            _isMenuOpen = value;
             OnPropertyChanged();
         }
     }
 
-    private bool _isEventLogOpen = true;
-    public bool IsEventLogOpen
+    public void ToggleMenu()
     {
-        get => _isEventLogOpen;
-        set
-        {
-            _isEventLogOpen = value;
-            OnPropertyChanged();
-        }
+        IsMenuOpen = !IsMenuOpen;
     }
 
     public IBrush ConnectionBrush => IsConnected ? Brushes.LimeGreen : Brushes.IndianRed;
-    public string ToggleConnectionButtonText => IsConnected ? "Disconnect" : "Connect";
-    public string DeviceInfoToggleText => IsDeviceInfoPopupOpen ? "Hide" : "Show";
-    public string EventLogToggleText => IsEventLogOpen ? "Hide" : "Show";
-
-    public void ToggleDeviceInfoPopup()
-    {
-        IsDeviceInfoPopupOpen = !IsDeviceInfoPopupOpen;
-        OnPropertyChanged(nameof(DeviceInfoToggleText));
-    }
-
-    public void ToggleEventLog()
-    {
-        IsEventLogOpen = !IsEventLogOpen;
-        OnPropertyChanged(nameof(EventLogToggleText));
-    }
 
     private string _statusText = "Disconnected";
     public string StatusText
@@ -275,9 +255,8 @@ public partial class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel()
     {
-        ToggleConnectionCommand = new Command(ToggleConnection);
-        ToggleDeviceInfoPopupCommand = new Command(ToggleDeviceInfoPopup);
-        ToggleEventLogCommand = new Command(ToggleEventLog);
+        ReinitializeCommand = new Command(Reinitialize);
+        ToggleMenuCommand = new Command(ToggleMenu);
         StartBroadcastCommand = new Command(StartBroadcast);
         StopBroadcastCommand = new Command(StopBroadcast);
         ShowAboutWindowCommand = new Command(ShowAboutWindow);
@@ -344,13 +323,9 @@ public partial class MainViewModel : INotifyPropertyChanged
         AddEvent("Disconnected");
     }
 
-    public void ToggleConnection()
+    public void Reinitialize()
     {
-        if(IsConnected && _driver != null)
-        {
-            Disconnect();
-            return;
-        }
+        Disconnect();
         Connect();
     }
 
